@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تنصيب بوت واتساب</title>
+  <style>
+    :root {
+      --bg: #0b0d17;
+      --card: #13172a;
+      --card-2: #191f38;
+      --text: #f3f5ff;
+      --muted: #9aa3c7;
+      --accent-1: #5ce1e6;
+      --accent-2: #8c52ff;
+      --ok: #22c55e;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1b1638 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 90px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 12px 16px; border-radius: 18px; margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(34,197,94,0.14); color: #86efac;
+      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .hero {
+      background: linear-gradient(180deg, rgba(140,82,255,0.14), rgba(19,23,42,0.95));
+      border: 1px solid var(--border); border-radius: 24px; padding: 24px 18px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    input {
+      width: 100%; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--border); background: #0c0f1d; color: var(--text);
+      font-size: 15px; text-align: center; outline: none;
+    }
+    .btn-primary {
+      width: 100%; border: 0; border-radius: 16px; padding: 15px;
+      font-size: 16px; font-weight: 800; color: #090b14; cursor: pointer;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin-top: 16px;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 8px; text-align: center;
+    }
+    .stat b { display: block; font-size: 16px; color: #fff; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .code-box {
+      margin-top: 14px; background: #090c18; border: 1px dashed rgba(92,225,230,0.5);
+      border-radius: 14px; padding: 14px; display: none;
+    }
+    .code-num { font-size: 24px; letter-spacing: 6px; font-weight: 900; color: var(--accent-1); }
+    .section { margin-top: 16px; display: none; }
+    .section.active { display: block; }
+    .cmd-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cmd {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; text-align: right;
+    }
+    .cmd b { display: block; color: var(--accent-1); margin-bottom: 4px; }
+    .cmd span { font-size: 13px; color: var(--muted); }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(13,16,31,0.94); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 10px 8px;
+    }
+    .nav button {
+      background: none; border: 0; color: var(--muted); font-size: 13px;
+      font-weight: 700; cursor: pointer; padding: 6px 12px; border-radius: 12px;
+    }
+    .nav button.active { color: #fff; background: var(--card-2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="badge"><span class="dot"></span> شغال</div>
+      <div style="font-weight:800; letter-spacing:1px;">WA BOT</div>
+    </div>
+
+    <div id="tab-install" class="section active">
+      <div class="hero">
+        <h1>بوت واتساب</h1>
+        <p>اربط حسابك بكود واحد، وابدأ تستخدم البوت في ثواني.</p>
+
+        <div class="input-group">
+          <input id="phone" type="tel" placeholder="اكتب الرقم بالكود الدولي مثل 2010xxxxxxxx" />
+          <button class="btn-primary" onclick="requestPair()">⚡ ابدأ التنصيب الآن</button>
+        </div>
+
+        <div id="codeBox" class="code-box">
+          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">كود الربط الخاص بك:</div>
+          <div id="codeVal" class="code-num">---- ----</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b>~10s</b><span>وقت الربط</span></div>
+          <div class="stat"><b>24/7</b><span>شغال</span></div>
+          <div class="stat"><b id="sessionsCount">0</b><span>جلسة نشطة</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-commands" class="section">
+      <div class="cmd-list">
+        <div class="cmd"><b>.اوامر</b><span>عرض قائمة الأوامر المتاحة</span></div>
+        <div class="cmd"><b>.حالة</b><span>فحص حالة البوت والاتصال</span></div>
+        <div class="cmd"><b>.وقت</b><span>عرض الوقت الحالي للسيرفر</span></div>
+        <div class="cmd"><b>.ايدي</b><span>معرفة معرف الشات أو المستخدم</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="active" onclick="switchTab('install', this)">التنصيب</button>
+    <button onclick="switchTab('commands', this)">الأوامر</button>
+  </div>
+
+  <script>
+    function switchTab(name, el) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      el.classList.add('active');
+    }
+
+    async function requestPair() {
+      const phone = document.getElementById('phone').value.replace(/\D/g, '');
+      if (!phone) return alert('اكتب رقم الهاتف أولاً');
+
+      const box = document.getElementById('codeBox');
+      const val = document.getElementById('codeVal');
+      box.style.display = 'block';
+      val.textContent = 'جاري التوليد...';
+
+      try {
+        const res = await fetch('/api/pair', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'تعذر توليد الكود');
+        val.textContent = data.code || 'تم الإرسال';
+        loadStatus();
+      } catch (err) {
+        val.textContent = err.message;
+      }
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        if (typeof data.activeSessions === 'number') {
+          document.getElementById('sessionsCount').textContent = data.activeSessions;
+        }
+      } catch (_) {}
+    }
+    loadStatus();
+  </script>
+</body>
+</html>
