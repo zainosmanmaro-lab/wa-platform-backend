@@ -157,6 +157,18 @@
       <h1>ZAINO   BOT     1</h1>
     </header>
 
+    
+    <section class="card" id="pairSection">
+      <h2>ربط البوت برقم الهاتف (الأجهزة المرتبطة)</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="phoneInput" type="tel" placeholder="مثال: 201282655010" style="flex:1;min-width:200px;padding:12px 14px;border-radius:12px;border:1px solid rgba(56,189,248,0.65);background:#000;color:#fff;font-size:1rem;direction:ltr;text-align:left" />
+        <button class="btn" id="pairBtn" type="button" style="width:auto;margin:0;padding:12px 20px">طلب الكود</button>
+      </div>
+      <div class="code-box" id="pairCodeBox" style="margin-top:12px;text-align:center;direction:ltr;letter-spacing:6px;font-size:1.6rem;font-weight:900">--------</div>
+      <button class="btn" id="copyPairBtn" type="button">نسخ كود الربط</button>
+      <div id="pairMsg" style="margin-top:10px;color:#7dd3fc;font-size:0.9rem"></div>
+    </section>
+
     <section class="card">
       <h2>تنصيب البوت</h2>
       <div class="code-box" id="installCode">git clone https://github.com/zainosmanmaro-lab/wa-platform-backend.git && cd wa-platform-backend && npm install && node server.js</div>
@@ -212,5 +224,64 @@
       setTimeout(() => toast.classList.remove("show"), 1600);
     });
   </script>
+
+    <script>
+      const phoneInput = document.getElementById("phoneInput");
+      const pairBtn = document.getElementById("pairBtn");
+      const pairCodeBox = document.getElementById("pairCodeBox");
+      const copyPairBtn = document.getElementById("copyPairBtn");
+      const pairMsg = document.getElementById("pairMsg");
+
+      async function requestPairing() {
+        const raw = (phoneInput.value || "").replace(/[^0-9]/g, "");
+        if (raw.length < 8) {
+          pairMsg.textContent = "اكتب الرقم كامل بكود الدولة (مثال: 201282655010)";
+          return;
+        }
+        pairBtn.disabled = true;
+        pairMsg.textContent = "جاري طلب كود الربط...";
+
+        const endpoints = ["/api/pair", "/api/pairing", "/pair", "/pairing-code", "/api/sessions/pair"];
+        let code = "";
+        let lastErr = "";
+
+        for (const url of endpoints) {
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ phone: raw, number: raw, phoneNumber: raw })
+            });
+            const data = await res.json().catch(() => ({}));
+            code = data.pairingCode || data.code || (data.session && data.session.pairingCode) || "";
+            if (res.ok && code) break;
+            lastErr = data.pairingError || data.error || data.message || ("HTTP " + res.status);
+          } catch (e) {
+            lastErr = e.message;
+          }
+        }
+
+        if (code) {
+          pairCodeBox.textContent = code;
+          pairMsg.textContent = "افتح واتساب ← الأجهزة المرتبطة ← ربط برقم الهاتف واكتب الكود.";
+        } else {
+          pairMsg.textContent = "تعذر استخراج الكود تلقائياً: " + (lastErr || "تأكد من مسار الـ API في server.js");
+        }
+        pairBtn.disabled = false;
+      }
+
+      pairBtn.addEventListener("click", requestPairing);
+      copyPairBtn.addEventListener("click", async () => {
+        const val = pairCodeBox.textContent.trim();
+        if (!val || val === "--------") return;
+        try { await navigator.clipboard.writeText(val); } catch {}
+        if (typeof toast !== "undefined") {
+          toast.textContent = "تم نسخ كود الربط";
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1600);
+        }
+      });
+    </script>
+
 </body>
 </html>
