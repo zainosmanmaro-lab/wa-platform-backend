@@ -63,6 +63,8 @@ async function startSession(sessionId, phoneNumber = null) {
         entry.pairingCode = code;
         broadcast({ type: 'pairing', sessionId, code });
       } catch (err) {
+          entry.pairingError = err?.message || String(err);
+          console.error("PAIRING_ERR", sessionId, entry.pairingError);
         broadcast({ type: 'error', sessionId, message: err.message });
       }
     }, 2500);
@@ -122,7 +124,8 @@ app.get('/api/sessions', (req, res) => {
     id: s.id,
     status: s.status,
     hasQr: Boolean(s.qr),
-    pairingCode: s.pairingCode || null
+    pairingCode: s.pairingCode || null,
+        pairingError: s.pairingError || null
   }));
   res.json({ sessions: list });
 });
