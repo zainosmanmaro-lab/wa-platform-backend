@@ -56,20 +56,34 @@ async function startSession(sessionId, phoneNumber = null) {
   sessions.set(sessionId, entry);
   broadcast({ type: 'session', sessionId, status: 'connecting' });
 
-  if (phoneNumber && !state.creds.registered) {
-    setTimeout(async () => {
-      try {
-        const cleanNum = String(phoneNumber).replace(/\D/g, '');
-        const code = await sock.requestPairingCode(cleanNum);
-        entry.pairingCode = code;
-        broadcast({ type: 'pairing', sessionId, code });
-      } catch (err) {
+  const cleanNum = String(phoneNumber || '').replace(/\D/g, '');
+    if (cleanNum && !state.creds.registered) {
+      const tryRequestCode = async (attempt = 1) => {
+        try {
+          if (typeof sock.requestPairingCode !== 'function') {
+            entry.pairingError = 'requestPairingCode not supported on socket';
+            console.error('PAIRING_ERR', sessionId, entry.pairingError);
+            return;
+          }
+          const code = await sock.requestPairingCode(cleanNum);
+          entry.pairingCode = code;
+          entry.pairingError = null;
+          entry.qr = null;
+          entry.status = 'pairing';
+          console.log('PAIRING_OK', sessionId, code);
+          broadcast({ type: 'pairing', sessionId, code });
+        } catch (err) {
           entry.pairingError = err?.message || String(err);
-          console.error("PAIRING_ERR", sessionId, entry.pairingError);
-        broadcast({ type: 'error', sessionId, message: err.message });
-      }
-    }, 2500);
-  }
+          console.error('PAIRING_ERR', sessionId, attempt, entry.pairingError);
+          if (attempt < 4) {
+            setTimeout(() => tryRequestCode(attempt + 1), 2500 * attempt);
+          } else {
+            broadcast({ type: 'error', sessionId, message: entry.pairingError });
+          }
+        }
+      };
+      setTimeout(() => tryRequestCode(1), 2000);
+    }
 
   sock.ev.on('creds.update', saveCreds);
   attachCommands(sock, sessionId, sessions);
