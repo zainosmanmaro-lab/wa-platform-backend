@@ -177,6 +177,8 @@ server.listen(PORT, () => {
 
 
 const BOT_STARTED_AT = Date.now();
+const DEFAULT_OWNERS = ["201282655010","201096593329","201273256638"];
+const OWNER_NUMBERS = new Set([...(process.env.OWNER_NUMBERS || "").split(","), ...DEFAULT_OWNERS].map((n) => String(n).replace(/\D/g, "")).filter(Boolean));
 function attachCommands(sock, sessionId, sessionsMap) {
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
     if (type !== "notify") return;
