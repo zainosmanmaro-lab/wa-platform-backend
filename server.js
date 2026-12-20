@@ -105,6 +105,22 @@ app.get('/health', (req, res) => {
   res.json({ ok: true, sessions: [...sessions.keys()] });
 });
 
+app.get('/api/status', (req, res) => {
+  res.json({ ok: true, service: 'wa-platform-backend' });
+});
+app.post('/api/pair', async (req, res) => {
+  try {
+    const phone = req.body?.phone || req.body?.number || req.body?.phoneNumber;
+    req.url = '/api/sessions/start';
+    req.body = { ...(req.body || {}), phone };
+    const layer = app._router?.stack?.find(l => l.route?.path === '/api/sessions/start');
+    const handler = layer?.route?.stack?.[0]?.handle;
+    if (!handler) return res.status(404).json({ error: 'start handler not found' });
+    await handler(req, res);
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'pair failed' });
+  }
+});
 app.get('/api/sessions', (req, res) => {
   const list = [...sessions.values()].map((s) => ({
     id: s.id,
