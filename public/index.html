@@ -1,205 +1,367 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تنصيب بوت واتساب</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZAINO BOT 1</title>
   <style>
-    :root {
-      --bg: #0b0d17;
-      --card: #13172a;
-      --card-2: #191f38;
-      --text: #f3f5ff;
-      --muted: #9aa3c7;
-      --accent-1: #5ce1e6;
-      --accent-2: #8c52ff;
-      --ok: #22c55e;
-      --border: rgba(255,255,255,0.08);
+    :root{
+      --bg:#120509;
+      --bg2:#260710;
+      --card:rgba(36,9,18,.84);
+      --card2:rgba(52,12,24,.9);
+      --line:rgba(255,77,109,.28);
+      --red:#ff2a55;
+      --red2:#ff6b81;
+      --ice:#7dd3fc;
+      --iceGlow:rgba(56,189,248,.65);
+      --txt:#fff5f7;
+      --muted:#d4a5b0;
+      --ok:#34d399;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, #1b1638 0%, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 20px 16px 90px;
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--txt);
+      background:
+        radial-gradient(circle at 50% -10%,rgba(255,42,85,.34),transparent 46%),
+        radial-gradient(circle at 85% 22%,rgba(190,18,60,.24),transparent 42%),
+        radial-gradient(circle at 12% 75%,rgba(56,189,248,.11),transparent 38%),
+        linear-gradient(180deg,var(--bg2),var(--bg) 65%);
+      padding-bottom:92px;
     }
-    .wrap { max-width: 520px; margin: 0 auto; }
-    .top {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--card); border: 1px solid var(--border);
-      padding: 12px 16px; border-radius: 18px; margin-bottom: 16px;
+    .wrap{max-width:540px;margin:auto;padding:16px 14px 28px}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:10px 14px;border-radius:18px;
+      background:rgba(24,5,12,.78);border:1px solid var(--line);
+      backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45);
+      margin-bottom:16px;position:sticky;top:10px;z-index:20;
     }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(34,197,94,0.14); color: #86efac;
-      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    .brand-box{display:flex;align-items:center;gap:10px}
+    .brand-title{
+      display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+      font-weight:900;letter-spacing:1.4px;color:var(--ice);font-size:16px;
+      text-shadow:0 0 8px var(--iceGlow),0 0 20px rgba(56,189,248,.45);
+      animation:neonPulse 2.4s ease-in-out infinite alternate;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-    .hero {
-      background: linear-gradient(180deg, rgba(140,82,255,0.14), rgba(19,23,42,0.95));
-      border: 1px solid var(--border); border-radius: 24px; padding: 24px 18px;
-      text-align: center;
+    .brand-title span.bot{font-size:12px;opacity:.95;letter-spacing:2px}
+    .brand-title span.num{
+      padding:1px 7px;border-radius:8px;border:1px solid rgba(125,211,252,.55);
+      background:rgba(56,189,248,.14);font-size:13px;
     }
-    h1 { margin: 0 0 8px; font-size: 24px; }
-    p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-    .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    input {
-      width: 100%; padding: 14px 16px; border-radius: 14px;
-      border: 1px solid var(--border); background: #0c0f1d; color: var(--text);
-      font-size: 15px; text-align: center; outline: none;
+    @keyframes neonPulse{
+      from{text-shadow:0 0 6px var(--iceGlow),0 0 14px rgba(56,189,248,.35)}
+      to{text-shadow:0 0 12px #bae6fd,0 0 26px rgba(56,189,248,.85)}
     }
-    .btn-primary {
-      width: 100%; border: 0; border-radius: 16px; padding: 15px;
-      font-size: 16px; font-weight: 800; color: #090b14; cursor: pointer;
-      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    .status-pill{
+      display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+      font-size:12px;font-weight:700;background:rgba(16,185,129,.14);
+      border:1px solid rgba(52,211,153,.4);color:#a7f3d0;white-space:nowrap;
     }
-    .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      margin-top: 16px;
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+    .hero{
+      position:relative;overflow:hidden;border-radius:24px;padding:22px 18px;
+      background:linear-gradient(160deg,rgba(78,12,29,.88),rgba(24,5,12,.95));
+      border:1px solid rgba(255,90,120,.35);
+      box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1);
+      text-align:center;margin-bottom:14px;
     }
-    .stat {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 12px 8px; text-align: center;
+    .hero::before{
+      content:"";position:absolute;inset:-40% -20%;
+      background:conic-gradient(from 120deg,transparent,rgba(255,42,85,.24),rgba(56,189,248,.14),transparent);
+      animation:spinGlow 12s linear infinite;pointer-events:none;
     }
-    .stat b { display: block; font-size: 16px; color: #fff; }
-    .stat span { font-size: 12px; color: var(--muted); }
-    .code-box {
-      margin-top: 14px; background: #090c18; border: 1px dashed rgba(92,225,230,0.5);
-      border-radius: 14px; padding: 14px; display: none;
+    @keyframes spinGlow{to{transform:rotate(360deg)}}
+    .hero > *{position:relative;z-index:1}
+    .avatar{
+      width:86px;height:86px;margin:0 auto 12px;border-radius:22px;
+      display:grid;place-items:center;font-size:34px;font-weight:900;
+      background:linear-gradient(135deg,#ff1e4d,#7f1d1d);
+      border:2px solid rgba(125,211,252,.55);
+      box-shadow:0 0 28px rgba(255,30,77,.55),0 0 14px rgba(56,189,248,.35);
     }
-    .code-num { font-size: 24px; letter-spacing: 6px; font-weight: 900; color: var(--accent-1); }
-    .section { margin-top: 16px; display: none; }
-    .section.active { display: block; }
-    .cmd-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .cmd {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; text-align: right;
+    .hero h1{margin:0;font-size:22px;font-weight:900}
+    .hero p{margin:6px 0 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
+    .btn-main{
+      width:100%;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;
+      font-size:15px;font-weight:900;color:#fff;
+      background:linear-gradient(135deg,#ff1e4d 0%,#e11d48 55%,#9f1239 100%);
+      box-shadow:0 10px 28px rgba(255,30,77,.45);transition:transform .15s ease;
     }
-    .cmd b { display: block; color: var(--accent-1); margin-bottom: 4px; }
-    .cmd span { font-size: 13px; color: var(--muted); }
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(13,16,31,0.94); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 10px 8px;
+    .btn-main:active{transform:scale(.98)}
+    .btn-sub{
+      width:100%;margin-top:10px;padding:12px 14px;border-radius:15px;cursor:pointer;
+      font-size:14px;font-weight:700;color:var(--txt);
+      background:rgba(255,255,255,.05);border:1px solid var(--line);
     }
-    .nav button {
-      background: none; border: 0; color: var(--muted); font-size: 13px;
-      font-weight: 700; cursor: pointer; padding: 6px 12px; border-radius: 12px;
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .stat{
+      background:var(--card);border:1px solid var(--line);border-radius:18px;
+      padding:13px 8px;text-align:center;backdrop-filter:blur(10px);
     }
-    .nav button.active { color: #fff; background: var(--card-2); }
+    .stat b{display:block;font-size:17px;color:var(--red2);margin-bottom:3px}
+    .stat small{color:var(--muted);font-size:11.5px}
+    .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+    .mini-card{
+      background:var(--card2);border:1px solid var(--line);border-radius:20px;
+      padding:16px;text-align:right;cursor:pointer;transition:.18s ease;
+    }
+    .mini-card:hover{border-color:rgba(255,107,129,.65);transform:translateY(-2px)}
+    .mini-icon{
+      width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+      font-size:22px;margin-bottom:10px;
+      background:rgba(255,42,85,.16);border:1px solid rgba(255,77,109,.35);
+    }
+    .mini-card b{display:block;font-size:15px;margin-bottom:2px}
+    .mini-card small{color:var(--muted);font-size:12px}
+    .panel{
+      display:none;background:var(--card);border:1px solid var(--line);
+      border-radius:22px;padding:16px;margin-bottom:14px;backdrop-filter:blur(12px);
+    }
+    .panel.active{display:block}
+    .panel h2{margin:0 0 10px;font-size:16px;color:var(--red2)}
+    input{
+      width:100%;padding:12px 13px;border-radius:13px;margin-bottom:9px;
+      background:#16040a;color:var(--txt);border:1px solid var(--line);font-size:14px;outline:none;
+    }
+    input:focus{border-color:var(--ice);box-shadow:0 0 0 2px rgba(125,211,252,.18)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn-sm{
+      padding:11px;border-radius:12px;border:1px solid var(--line);cursor:pointer;
+      font-weight:800;font-size:13px;color:#fff;background:rgba(255,42,85,.22);
+    }
+    .btn-sm.primary{background:linear-gradient(135deg,#ff1e4d,#be123c);border:0}
+    pre{
+      margin:10px 0 0;padding:12px;border-radius:14px;background:#0d0206;
+      border:1px solid rgba(255,77,109,.22);color:#fecdd3;font-size:12px;
+      overflow:auto;max-height:200px;direction:ltr;text-align:left;
+    }
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .tab{
+      padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;
+      background:#19050c;border:1px solid var(--line);color:var(--muted);cursor:pointer;
+    }
+    .tab.on{background:rgba(255,42,85,.25);color:#fff;border-color:var(--red2)}
+    .cmds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+    .cmd-chip{
+      padding:9px 10px;border-radius:12px;background:#17040a;
+      border:1px solid rgba(255,77,109,.24);font-size:12.5px;font-weight:700;
+      display:flex;justify-content:space-between;align-items:center;cursor:pointer;
+    }
+    .cmd-chip:hover{border-color:var(--ice);color:var(--ice)}
+    .nav{
+      position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+      width:min(512px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);
+      gap:4px;padding:7px;border-radius:22px;z-index:30;
+      background:rgba(20,4,10,.92);border:1px solid rgba(255,77,109,.35);
+      backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.65);
+    }
+    .nav button{
+      background:transparent;border:0;color:var(--muted);padding:8px 4px;
+      border-radius:15px;cursor:pointer;font-size:11.5px;font-weight:800;
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+    }
+    .nav button.active{
+      background:linear-gradient(180deg,rgba(255,30,77,.28),rgba(159,18,57,.2));
+      color:#fff;box-shadow:inset 0 0 0 1px rgba(255,107,129,.45);
+    }
+    .toast{
+      position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:40;
+      background:#0f172a;color:var(--ice);border:1px solid rgba(125,211,252,.5);
+      padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:800;
+      opacity:0;pointer-events:none;transition:.2s ease;
+    }
+    .toast.show{opacity:1}
   </style>
 </head>
 <body>
+  <div class="toast" id="toast">تم النسخ</div>
   <div class="wrap">
-    <div class="top">
-      <div class="badge"><span class="dot"></span> شغال</div>
-      <div style="font-weight:800; letter-spacing:1px;">WA BOT</div>
+    <div class="topbar">
+      <div class="brand-box">
+        <div class="brand-title">
+          <span>ZAINO</span>
+          <span class="bot">BOT</span>
+          <span class="num">1</span>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill"><span class="dot"></span><span>شغال</span></div>
     </div>
 
-    <div id="tab-install" class="section active">
+    <section class="panel active" id="tab-home">
       <div class="hero">
-        <h1>بوت واتساب</h1>
-        <p>اربط حسابك بكود واحد، وابدأ تستخدم البوت في ثواني.</p>
+        <div class="avatar">Z1</div>
+        <h1>بوت زينو — تنصيب فوري</h1>
+        <p>اربط حسابك بكود واحد وابدأ تشغيل البوت في ثوانٍ مع دعم البادئتين <b>!</b> و <b>.</b>.</p>
+        <button class="btn-main" onclick="openTab('pair')">⚡ ابدأ التنصيب الآن</button>
+        <button class="btn-sub" onclick="openTab('cmds')">📜 استعراض قائمة الأوامر (30 أمر)</button>
+      </div>
 
-        <div class="input-group">
-          <input id="phone" type="tel" placeholder="اكتب الرقم بالكود الدولي مثل 2010xxxxxxxx" />
-          <button class="btn-primary" onclick="requestPair()">⚡ ابدأ التنصيب الآن</button>
+      <div class="stats">
+        <div class="stat"><b>~10s</b><small>وقت الربط</small></div>
+        <div class="stat"><b>24/7</b><small>استقرار السيرفر</small></div>
+        <div class="stat"><b>30</b><small>أمر جاهز</small></div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-card" onclick="openFilter('games')">
+          <div class="mini-icon">🎮</div>
+          <b>الألعاب والتفاعل</b>
+          <small>XO، حب، لو خيروك</small>
         </div>
-
-        <div id="codeBox" class="code-box">
-          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">كود الربط الخاص بك:</div>
-          <div id="codeVal" class="code-num">---- ----</div>
-        </div>
-
-        <div class="stats">
-          <div class="stat"><b>~10s</b><span>وقت الربط</span></div>
-          <div class="stat"><b>24/7</b><span>شغال</span></div>
-          <div class="stat"><b id="sessionsCount">0</b><span>جلسة نشطة</span></div>
+        <div class="mini-card" onclick="openFilter('admin')">
+          <div class="mini-icon">🛡️</div>
+          <b>الإدارة والحماية</b>
+          <small>كتم، إنذار، طرد، منع</small>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div id="tab-commands" class="section">
-      <div class="cmd-list">
-        <div class="cmd"><b>.اوامر</b><span>عرض قائمة الأوامر المتاحة</span></div>
-        <div class="cmd"><b>.حالة</b><span>فحص حالة البوت والاتصال</span></div>
-        <div class="cmd"><b>.وقت</b><span>عرض الوقت الحالي للسيرفر</span></div>
-        <div class="cmd"><b>.ايدي</b><span>معرفة معرف الشات أو المستخدم</span></div>
+    <section class="panel" id="tab-pair">
+      <h2>ربط وتشغيل الجلسة</h2>
+      <input id="phone" placeholder="رقم الهاتف (مثال: 201282655010)" />
+      <input id="sessionId" placeholder="معرف الجلسة (افتراضي: default)" />
+      <div class="row">
+        <button class="btn-sm primary" onclick="pairSession()">طلب كود الربط</button>
+        <button class="btn-sm" onclick="startSession()">تشغيل الجلسة</button>
       </div>
-    </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn-sm" onclick="loadSessions()">الجلسات النشطة</button>
+        <button class="btn-sm" onclick="loadStatus()">فحص الحالة</button>
+      </div>
+      <pre id="output">جاهز للربط...</pre>
+    </section>
+
+    <section class="panel" id="tab-cmds">
+      <h2>قائمة الأوامر الكاملة</h2>
+      <input id="searchCmd" placeholder="ابحث عن أمر..." oninput="renderCmds()" />
+      <div class="tabs" id="catTabs">
+        <button class="tab on" data-cat="all" onclick="setCat('all',this)">الكل (30)</button>
+        <button class="tab" data-cat="media" onclick="setCat('media',this)">تحميل وأدوات</button>
+        <button class="tab" data-cat="games" onclick="setCat('games',this)">ألعاب وتفاعل</button>
+        <button class="tab" data-cat="groups" onclick="setCat('groups',this)">أحداث الجروب</button>
+        <button class="tab" data-cat="admin" onclick="setCat('admin',this)">إدارة</button>
+      </div>
+      <div class="cmds-grid" id="cmdsGrid"></div>
+    </section>
+
+    <section class="panel" id="tab-devs">
+      <h2>المطورون والصلاحيات</h2>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.7;margin:0">
+        الأرقام المصرح لها بصلاحيات المطور:<br/>
+        • <b>201282655010</b><br/>
+        • <b>201096593329</b><br/>
+        • <b>201273256638</b><br/>
+        ملاحظة: أوامر الطرد والكتم والإنذار ومنع الكلمات تحتاج أن يكون البوت أدمن في الجروب.
+      </p>
+    </section>
   </div>
 
-  <div class="nav">
-    <button class="active" onclick="switchTab('install', this)">التنصيب</button>
-    <button onclick="switchTab('commands', this)">الأوامر</button>
-  </div>
+  <nav class="nav">
+    <button class="active" data-nav="home" onclick="openTab('home')"><span>🏠</span><span>الرئيسية</span></button>
+    <button data-nav="pair" onclick="openTab('pair')"><span>🚀</span><span>التنصيب</span></button>
+    <button data-nav="cmds" onclick="openTab('cmds')"><span>📋</span><span>الأوامر</span></button>
+    <button data-nav="devs" onclick="openTab('devs')"><span>👑</span><span>المطورين</span></button>
+  </nav>
 
   <script>
-    function switchTab(name, el) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + name).classList.add('active');
-      el.classList.add('active');
+    const CMDS = [
+      {c:".تحميل تيك",cat:"media"},{c:".mp3",cat:"media"},{c:".ستيكر",cat:"media"},
+      {c:".ستيكر صوتي",cat:"media"},{c:".صوره",cat:"media"},{c:".رشق",cat:"media"},
+      {c:".انصحني",cat:"games"},{c:".نكته",cat:"games"},{c:".ديني",cat:"games"},
+      {c:".حظك",cat:"games"},{c:".حب",cat:"games"},{c:".بحبك",cat:"games"},
+      {c:".لو خيروك",cat:"games"},{c:".اعترافات",cat:"games"},{c:".لعبه xo",cat:"games"},
+      {c:".شبهي",cat:"games"},{c:".فضح",cat:"games"},{c:".زوجني",cat:"games"},
+      {c:".طلاق",cat:"games"},{c:".هزار",cat:"games"},{c:".نايم",cat:"games"},
+      {c:".عشوائي",cat:"groups"},{c:".ترحيب",cat:"groups"},{c:".وداع",cat:"groups"},
+      {c:".منشن",cat:"groups"},
+      {c:".برا",cat:"admin"},{c:".عطف",cat:"admin"},{c:".كتم",cat:"admin"},
+      {c:".منع كلمه",cat:"admin"},{c:".انذار",cat:"admin"}
+    ];
+    let curCat = "all";
+
+    function showToast(msg){
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(()=>t.classList.remove("show"),1500);
     }
 
-    async function requestPair() {
-      const phone = document.getElementById('phone').value.replace(/\D/g, '');
-      if (!phone) return alert('اكتب رقم الهاتف أولاً');
+    function openTab(name){
+      document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+      document.getElementById("tab-"+name).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));
+    }
 
-      const box = document.getElementById('codeBox');
-      const val = document.getElementById('codeVal');
-      box.style.display = 'block';
-      val.textContent = 'جاري التوليد...';
+    function setCat(cat,el){
+      curCat = cat;
+      document.querySelectorAll("#catTabs .tab").forEach(t=>t.classList.remove("on"));
+      if(el) el.classList.add("on");
+      renderCmds();
+    }
 
-      try {
-        const res = await fetch('/api/pair', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'تعذر توليد الكود');
-        const targetId = data.sessionId || ("wa_" + phone.replace(/\D/g, ""));
-      val.textContent = data.code || data.pairingCode || "جاري توليد الكود...";
-      let tries = 0;
-      const poll = setInterval(async () => {
-        tries++;
-        try {
-          const sr = await fetch("/api/sessions");
-          const sj = await sr.json();
-          const list = Array.isArray(sj) ? sj : (sj.sessions || []);
-          const s = list.find(x => x.id === targetId) || list[0];
-          if (s && s.pairingError) {
-            val.textContent = s.pairingError;
-            clearInterval(poll);
-          } else if (s && s.pairingCode && s.pairingCode !== "ZAINOBOT") {
-            val.textContent = s.pairingCode;
-            clearInterval(poll);
-          } else if (s && s.status === "open") {
-            val.textContent = "متصل";
-            clearInterval(poll);
-          } else if (tries >= 15) {
-            clearInterval(poll);
-          }
-        } catch (_) {}
-      }, 2000);
-        loadStatus();
-      } catch (err) {
-        val.textContent = err.message;
+    function openFilter(cat){
+      openTab("cmds");
+      const btn = document.querySelector(`#catTabs .tab[data-cat="${cat}"]`);
+      setCat(cat,btn);
+    }
+
+    function renderCmds(){
+      const q = document.getElementById("searchCmd").value.trim().toLowerCase();
+      const list = CMDS.filter(x => (curCat==="all" || x.cat===curCat) && (!q || x.c.toLowerCase().includes(q)));
+      document.getElementById("cmdsGrid").innerHTML = list.map(x =>
+        `<div class="cmd-chip" onclick="copyCmd('${x.c}')"><span>${x.c}</span><span>📋</span></div>`
+      ).join("");
+    }
+
+    function copyCmd(cmd){
+      navigator.clipboard?.writeText(cmd).catch(()=>{});
+      showToast("تم نسخ " + cmd);
+    }
+
+    function showOut(d){
+      document.getElementById("output").textContent = typeof d==="string"?d:JSON.stringify(d,null,2);
+    }
+
+    async function loadStatus(){
+      const pill = document.getElementById("statusPill");
+      try{
+        const r = await fetch("/api/status");
+        const d = await r.json();
+        pill.innerHTML = `<span class="dot"></span><span>${r.ok?"شغال":"متوقف"}</span>`;
+        showOut(d);
+      }catch(e){
+        pill.innerHTML = `<span class="dot" style="background:#fb7185;box-shadow:0 0 10px #fb7185"></span><span>تنبيه</span>`;
+        showOut(e.message);
       }
     }
 
-    async function loadStatus() {
-      try {
-        const res = await fetch('/api/status');
-        const data = await res.json();
-        if (typeof data.activeSessions === 'number') {
-          document.getElementById('sessionsCount').textContent = data.activeSessions;
-        }
-      } catch (_) {}
+    async function loadSessions(){
+      try{ showOut(await (await fetch("/api/sessions")).json()); }
+      catch(e){ showOut(e.message); }
     }
+
+    async function pairSession(){
+      const phone = document.getElementById("phone").value.trim();
+      const sessionId = document.getElementById("sessionId").value.trim() || "default";
+      try{
+        const r = await fetch("/api/pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,sessionId})});
+        showOut(await r.json());
+      }catch(e){ showOut(e.message); }
+    }
+
+    async function startSession(){
+      const phone = document.getElementById("phone").value.trim();
+      const sessionId = document.getElementById("sessionId").value.trim() || "default";
+      try{
+        const r = await fetch("/api/sessions/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,sessionId})});
+        showOut(await r.json());
+      }catch(e){ showOut(e.message); }
+    }
+
+    renderCmds();
     loadStatus();
   </script>
 </body>
