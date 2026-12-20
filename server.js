@@ -71,6 +71,7 @@ async function startSession(sessionId, phoneNumber = null) {
   }
 
   sock.ev.on('creds.update', saveCreds);
+  attachCommands(sock, sessionId, sessions);
 
   
 sock.ev.on('messages.upsert', async ({ messages, type }) => {
@@ -173,3 +174,41 @@ server.listen(PORT, () => {
 });
 
 
+
+
+const BOT_STARTED_AT = Date.now();
+function attachCommands(sock, sessionId, sessionsMap) {
+  sock.ev.on("messages.upsert", async ({ messages, type }) => {
+    if (type !== "notify") return;
+    const msg = messages && messages[0];
+    if (!msg || !msg.message) return;
+    const jid = msg.key && msg.key.remoteJid;
+    if (!jid || jid === "status@broadcast") return;
+    const rawText =
+      msg.message.conversation ||
+      (msg.message.extendedTextMessage && msg.message.extendedTextMessage.text) ||
+      (msg.message.imageMessage && msg.message.imageMessage.caption) ||
+      (msg.message.videoMessage && msg.message.videoMessage.caption) ||
+      "";
+    const text = String(rawText).trim();
+    if (!text.startsWith("!")) return;
+    const cmd = text.slice(1).trim().toLowerCase().split(/\s+/)[0] || "";
+    try {
+      if (cmd === "ping") {
+        const ts = Number(msg.messageTimestamp || 0) * 1000;
+        const ms = ts ? Math.max(0, Date.now() - ts) : 0;
+        await sock.sendMessage(jid, { text: "Pong! 🟢\nالجلسة: " + sessionId + "\nالتأخير: " + ms + "ms" }, { quoted: msg });
+      } else if (cmd === "menu" || cmd === "help") {
+        await sock.sendMessage(jid, { text: "📋 *أوامر البوت:*\n• !ping\n• !status\n• !id\n• !menu" }, { quoted: msg });
+      } else if (cmd === "status") {
+        const count = sessionsMap && typeof sessionsMap.size === "number" ? sessionsMap.size : 1;
+        const up = Math.floor((Date.now() - BOT_STARTED_AT) / 1000);
+        await sock.sendMessage(jid, { text: "الجلسة: " + sessionId + "\nالحالة: open\nالجلسات: " + count + "\nالتشغيل: " + up + "s" }, { quoted: msg });
+      } else if (cmd === "id") {
+        await sock.sendMessage(jid, { text: "ID: " + jid }, { quoted: msg });
+      }
+    } catch (err) {
+      console.error("[" + sessionId + "] cmd error:", err && err.message ? err.message : err);
+    }
+  });
+}
