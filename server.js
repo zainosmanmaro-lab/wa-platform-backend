@@ -73,6 +73,7 @@ async function startSession(sessionId, phoneNumber = null) {
 
   sock.ev.on('creds.update', saveCreds);
   attachCommands(sock, sessionId, sessions);
+    if (typeof attachGroupPack === "function") attachGroupPack(sock, OWNER_NUMBERS);
 
   
 sock.ev.on('messages.upsert', async ({ messages, type }) => {
@@ -216,4 +217,3 @@ function attachCommands(sock, sessionId, sessionsMap) {
   });
 }
 
-// attachGroupPack hooked manually if attachCommands signature differs
