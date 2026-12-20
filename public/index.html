@@ -3,299 +3,214 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ZAINO BOT 1 — Command Deck</title>
+  <title>ZAINO   BOT     1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050811;
-      --panel: rgba(13, 20, 36, 0.72);
-      --line: rgba(125, 211, 252, 0.18);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --neon: #10b981;
-      --cyan: #38bdf8;
-      --violet: #a855f7;
-      --danger: #fb7185;
+      --bg: #000000;
+      --panel: #050a14;
+      --blue: #00a8ff;
+      --blue-bright: #38bdf8;
+      --text: #e6f4ff;
+      --muted: #7aa2c7;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Cairo", system-ui, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      background:
-        radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.22), transparent 60%),
-        radial-gradient(750px 450px at 10% 10%, rgba(56, 189, 248, 0.20), transparent 60%),
-        radial-gradient(600px 500px at 50% 110%, rgba(168, 85, 247, 0.16), transparent 60%),
-        var(--bg);
-      padding: 28px 16px 48px;
-      position: relative;
-      overflow-x: hidden;
+      font-family: "Cairo", system-ui, sans-serif;
+      padding: 28px 16px 50px;
     }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
     }
-    .container { max-width: 920px; margin: 0 auto; position: relative; z-index: 1; }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding: 22px 24px;
-      border-radius: 24px;
-      background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(15,23,42,0.82) 45%, rgba(168,85,247,0.14));
-      border: 1px solid var(--line);
-      backdrop-filter: blur(16px);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+    .hero {
+      text-align: center;
+      padding: 28px 18px;
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid rgba(0, 168, 255, 0.55);
+      box-shadow: 0 0 28px rgba(0, 168, 255, 0.25), inset 0 0 18px rgba(0, 168, 255, 0.08);
+      margin-bottom: 18px;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .logo {
-      width: 54px; height: 54px; border-radius: 16px;
-      display: grid; place-items: center; font-weight: 900; font-size: 1.25rem;
-      color: #031b12;
-      background: linear-gradient(135deg, #34d399, #38bdf8);
-      box-shadow: 0 0 28px rgba(16, 185, 129, 0.45);
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 5vw, 2.7rem);
+      font-weight: 900;
+      color: var(--blue-bright);
+      letter-spacing: 3px;
+      white-space: pre-wrap;
+      text-shadow: 0 0 12px var(--blue), 0 0 28px rgba(0, 168, 255, 0.85);
+      animation: neonPulse 2.4s ease-in-out infinite alternate;
     }
-    .brand h1 { margin: 0; font-size: 1.45rem; font-weight: 900; letter-spacing: 0.4px; }
-    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 8px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
+    @keyframes neonPulse {
+      from { text-shadow: 0 0 10px var(--blue), 0 0 22px rgba(0, 168, 255, 0.65); }
+      to   { text-shadow: 0 0 18px var(--blue-bright), 0 0 42px rgba(56, 189, 248, 0.95); }
     }
-    .dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--neon); box-shadow: 0 0 12px var(--neon);
-      animation: pulse 1.8s infinite;
-    }
-    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .55; } }
-
-    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-top: 18px; }
-    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-
     .card {
       background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 20px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(0, 168, 255, 0.42);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 18px rgba(0, 168, 255, 0.12);
     }
-    .card-title {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.92rem; color: var(--muted); font-weight: 700; margin-bottom: 12px;
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--blue-bright);
+      text-shadow: 0 0 10px rgba(0, 168, 255, 0.55);
     }
-    .pairing-box {
-      position: relative;
-      border-radius: 18px;
-      padding: 22px 16px;
-      text-align: center;
-      background: rgba(2, 6, 23, 0.78);
-      border: 1px dashed rgba(56, 189, 248, 0.42);
-      font-size: clamp(1.8rem, 5vw, 2.7rem);
-      font-weight: 900;
-      letter-spacing: 8px;
-      color: #34d399;
-      text-shadow: 0 0 24px rgba(52, 211, 153, 0.35);
-      user-select: all;
+    .code-box {
+      background: #000000;
+      border: 1px dashed rgba(56, 189, 248, 0.65);
+      border-radius: 12px;
+      padding: 14px;
+      direction: ltr;
+      text-align: left;
+      font-family: monospace;
+      font-size: 0.92rem;
+      color: #7dd3fc;
+      overflow-x: auto;
+      white-space: pre;
     }
-    .actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 14px; }
     .btn {
-      border: 0; border-radius: 14px; padding: 12px 16px;
-      font-family: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer;
-      transition: transform .15s ease, filter .15s ease;
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--blue-bright);
+      background: rgba(0, 168, 255, 0.16);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(0, 168, 255, 0.35);
+      transition: 0.18s ease;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: linear-gradient(135deg, #10b981, #06b6d4);
-      color: #031512;
-      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28);
+    .btn:hover {
+      background: rgba(0, 168, 255, 0.32);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
     }
-    .btn-ghost {
-      background: rgba(255,255,255,0.06);
-      color: var(--text);
-      border: 1px solid var(--line);
+    .cmds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .error-banner {
-      margin-top: 12px; padding: 11px 14px; border-radius: 14px;
-      background: rgba(251, 113, 133, 0.14);
-      border: 1px solid rgba(251, 113, 133, 0.4);
-      color: #fecdd3; font-size: 0.88rem; display: none;
+    .cmd {
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #000000;
+      border: 1px solid rgba(0, 168, 255, 0.45);
+      color: var(--blue-bright);
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 0 10px rgba(0, 168, 255, 0.15);
     }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat {
-      padding: 14px; border-radius: 16px;
-      background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(148, 163, 184, 0.14);
+    .phones {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
     }
-    .stat span { display: block; color: var(--muted); font-size: 0.8rem; }
-    .stat strong { display: block; margin-top: 4px; font-size: 1.25rem; font-weight: 900; color: var(--cyan); }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .chip {
-      padding: 6px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
-      background: rgba(168, 85, 247, 0.14); border: 1px solid rgba(168, 85, 247, 0.35); color: #e9d5ff;
-    }
-    .sessions-list { display: grid; gap: 10px; }
-    .session-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 14px 16px; border-radius: 16px;
-      background: rgba(2, 6, 23, 0.62); border: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .session-id { font-weight: 800; font-size: 0.98rem; }
-    .session-meta { color: var(--muted); font-size: 0.82rem; }
-    .tag {
-      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
-      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    .phone {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 12px;
+      background: #000000;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      box-shadow: 0 0 14px rgba(0, 168, 255, 0.25);
     }
     .toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
-      opacity: 0; pointer-events: none; transition: all .25s ease;
-      background: #0f172a; color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5);
-      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
-      box-shadow: 0 14px 35px rgba(0,0,0,0.5); z-index: 50;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #021326;
+      color: #7dd3fc;
+      border: 1px solid var(--blue-bright);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      box-shadow: 0 0 20px rgba(0, 168, 255, 0.5);
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div class="brand">
-        <div class="logo">Z1</div>
-        <div>
-          <h1>ZAINO BOT 1</h1>
-          <p>لوحة تحكم الربط الذكي • Fuzzy Commands Engine</p>
-        </div>
-      </div>
-      <div class="status-pill" id="statusPill">
-        <span class="dot"></span>
-        <span id="statusText">جاري المزامنة...</span>
-      </div>
+  <div class="wrap">
+    <header class="hero">
+      <h1>ZAINO   BOT     1</h1>
     </header>
 
-    <section class="grid">
-      <div class="card">
-        <div class="card-title">
-          <span>كود الربط المباشر (Pairing Code)</span>
-          <span id="activeId">ID: --</span>
-        </div>
-        <div class="pairing-box" id="pairingCode">----</div>
-        <div class="error-banner" id="pairingError"></div>
-        <div class="actions">
-          <button class="btn btn-primary" id="copyBtn" type="button">نسخ الكود</button>
-          <button class="btn btn-ghost" id="refreshBtn" type="button">تحديث</button>
-        </div>
-      </div>
+    <section class="card">
+      <h2>تنصيب البوت</h2>
+      <div class="code-box" id="installCode">git clone https://github.com/zainosmanmaro-lab/wa-platform-backend.git && cd wa-platform-backend && npm install && node server.js</div>
+      <button class="btn" type="button" id="copyBtn">نسخ الكود</button>
+    </section>
 
-      <div class="card">
-        <div class="card-title"><span>مؤشرات التشغيل</span></div>
-        <div class="stats">
-          <div class="stat"><span>الجلسات</span><strong id="sessionCount">0</strong></div>
-          <div class="stat"><span>آخر مزامنة</span><strong id="lastSync">--:--</strong></div>
-        </div>
-        <div class="chips">
-          <span class="chip">26+ أمر جروب</span>
-          <span class="chip">اقتراح تلقائي للأخطاء</span>
-          <span class="chip">Baileys Live</span>
-        </div>
+    <section class="card">
+      <h2>الأوامر المتوفرة</h2>
+      <div class="cmds" id="availableCmds">
+        <span class="cmd">.انصحني</span>
+        <span class="cmd">.نكته</span>
+        <span class="cmd">.ديني</span>
+        <span class="cmd">.حظك</span>
+        <span class="cmd">.حب</span>
+        <span class="cmd">.تفاعل</span>
+        <span class="cmd">.ترحيب</span>
+        <span class="cmd">.منشن</span>
       </div>
     </section>
 
-    <section class="card" style="margin-top:16px">
-      <div class="card-title"><span>الجلسات المسجلة</span></div>
-      <div class="sessions-list" id="sessionsList"></div>
+    <section class="card">
+      <h2>أوامر للمطورين فقط</h2>
+      <div class="cmds">
+        <span class="cmd">.ريستارت</span>
+        <span class="cmd">.تحديث</span>
+        <span class="cmd">.لوج</span>
+        <span class="cmd">.جلسات</span>
+        <span class="cmd">.حظر</span>
+        <span class="cmd">.فك_حظر</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>أرقام المطورين للتواصل</h2>
+      <div class="phones">
+        <a class="phone" href="tel:01282655010">01282655010</a>
+        <a class="phone" href="tel:01096593329">01096593329</a>
+      </div>
     </section>
   </div>
 
-  <div class="toast" id="toast">تم نسخ الكود بنجاح</div>
+  <div class="toast" id="toast">تم نسخ الكود</div>
 
   <script>
-    const endpoints = ["/api/sessions", "/sessions", "/status"];
-    const codeEl = document.getElementById("pairingCode");
-    const errEl = document.getElementById("pairingError");
-    const statusText = document.getElementById("statusText");
-    const activeIdEl = document.getElementById("activeId");
-    const countEl = document.getElementById("sessionCount");
-    const syncEl = document.getElementById("lastSync");
-    const listEl = document.getElementById("sessionsList");
-    const toastEl = document.getElementById("toast");
+    const copyBtn = document.getElementById("copyBtn");
+    const codeEl = document.getElementById("installCode");
+    const toast = document.getElementById("toast");
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      setTimeout(() => toastEl.classList.remove("show"), 1800);
-    }
-
-    async function fetchSessions() {
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) continue;
-          const data = await res.json();
-          const sessions = Array.isArray(data) ? data : (data.sessions || []);
-          return { sessions, ok: true };
-        } catch {}
-      }
-      return { sessions: [], ok: false };
-    }
-
-    async function render() {
-      const { sessions, ok } = await fetchSessions();
-      const primary = sessions[0] || {};
-      const code = primary.pairingCode || primary.code || "----";
-      const pErr = primary.pairingError || primary.error || "";
-
-      codeEl.textContent = code;
-      activeIdEl.textContent = "ID: " + (primary.id || "--");
-      countEl.textContent = String(sessions.length);
-      syncEl.textContent = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-      if (pErr) {
-        errEl.textContent = pErr;
-        errEl.style.display = "block";
-      } else {
-        errEl.style.display = "none";
-      }
-
-      statusText.textContent = ok
-        ? (sessions.length ? `متصل (${sessions.length})` : "جاهز للربط")
-        : "تعذر الوصول للـ API";
-
-      listEl.innerHTML = sessions.length
-        ? sessions.map(s => `
-            <div class="session-row">
-              <div>
-                <div class="session-id">${s.id || "session"}</div>
-                <div class="session-meta">${s.phone || s.user || "WhatsApp Socket"}</div>
-              </div>
-              <span class="tag">${s.status || s.state || "active"}</span>
-            </div>
-          `).join("")
-        : `<div class="session-row"><div class="session-meta">لا توجد جلسات نشطة حالياً — اطلب كود ربط جديد.</div></div>`;
-    }
-
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      const val = codeEl.textContent.trim();
-      if (!val || val === "----") return showToast("مفيش كود يتنسخ لسه");
-      try { await navigator.clipboard.writeText(val); } catch {}
-      showToast("تم نسخ الكود: " + val);
+    copyBtn.addEventListener("click", async () => {
+      const text = codeEl.textContent.trim();
+      try { await navigator.clipboard.writeText(text); } catch {}
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1600);
     });
-    document.getElementById("refreshBtn").addEventListener("click", render);
-
-    render();
-    setInterval(render, 3500);
   </script>
 </body>
 </html>
