@@ -161,7 +161,30 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'تعذر توليد الكود');
-        val.textContent = data.code || 'تم الإرسال';
+        const targetId = data.sessionId || ("wa_" + phone.replace(/\D/g, ""));
+      val.textContent = data.code || data.pairingCode || "جاري توليد الكود...";
+      let tries = 0;
+      const poll = setInterval(async () => {
+        tries++;
+        try {
+          const sr = await fetch("/api/sessions");
+          const sj = await sr.json();
+          const list = Array.isArray(sj) ? sj : (sj.sessions || []);
+          const s = list.find(x => x.id === targetId) || list[0];
+          if (s && s.pairingError) {
+            val.textContent = s.pairingError;
+            clearInterval(poll);
+          } else if (s && s.pairingCode && s.pairingCode !== "ZAINOBOT") {
+            val.textContent = s.pairingCode;
+            clearInterval(poll);
+          } else if (s && s.status === "open") {
+            val.textContent = "متصل";
+            clearInterval(poll);
+          } else if (tries >= 15) {
+            clearInterval(poll);
+          }
+        } catch (_) {}
+      }, 2000);
         loadStatus();
       } catch (err) {
         val.textContent = err.message;
