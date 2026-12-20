@@ -110,10 +110,11 @@ app.get('/api/status', (req, res) => {
 });
 app.post('/api/pair', (req, res, next) => {
   const b = req.body || {};
-  const rawPhone = String(b.phone || b.number || b.phoneNumber || "").replace(/\D/g, "");
+  const rawPhone = String(b.phone || b.number || b.phoneNumber || b.sessionId || "").replace(/\D/g, "");
   const phone = rawPhone.startsWith("01") && rawPhone.length === 11 ? "20" + rawPhone.slice(1) : rawPhone;
+  const sessionId = b.sessionId || (phone ? "wa_" + phone : "default");
   req.url = "/api/sessions/start";
-  req.body = { ...b, phone, phoneNumber: phone, number: phone };
+  req.body = { ...b, sessionId, phone, phoneNumber: phone, number: phone };
   next();
 });
 app.get('/api/sessions', (req, res) => {
