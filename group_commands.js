@@ -70,6 +70,91 @@ async function isGroupAdmin(sock, groupJid, userJid, ownerSet) {
   }
 }
 
+
+function levenshteinCmd(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+const GROUP_COMMAND_ALIASES = {
+  "نصيحه": "انصحني",
+  "نصيحة": "انصحني",
+  "نصح": "انصحني",
+  "منشن_الكل": "منشن",
+  "تاغ": "منشن",
+  "نكته": "نكتة",
+  "ديني": "ديني",
+  "ترحيب": "ترحيب"
+};
+
+function findBestGroupCommand(inputCmd, validCommands) {
+  const clean = String(inputCmd || "").trim().toLowerCase();
+  if (!clean || !Array.isArray(validCommands) || !validCommands.length) return null;
+  if (GROUP_COMMAND_ALIASES[clean]) return { match: GROUP_COMMAND_ALIASES[clean], score: 1 };
+
+  let best = null;
+  let bestDist = Infinity;
+  for (const cmd of validCommands) {
+    const dist = levenshteinCmd(clean, String(cmd).toLowerCase());
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = cmd;
+    }
+  }
+  const maxLen = Math.max(clean.length, String(best || "").length) || 1;
+  const score = 1 - bestDist / maxLen;
+  return score >= 0.45 ? { match: best, score } : null;
+}
+
+
+const KNOWN_GROUP_COMMANDS = ["mp3","انصحني","نكته","ديني","حظك","حب","بحبك","رشق","اعترافات","ستيكر","صوره","لعبه","ترحيب","وداع","منشن","عشوائي","شبهي","فضح","زوجني","طلاق","هزار","نايم","برا","عطف","كتم","انذار"];
+
+function normalizeArabicCmd(s) {
+  return String(s || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/[\u0623\u0625\u0622]/g, "\u0627")
+    .replace(/\u0649/g, "\u064a");
+}
+
+function resolveFuzzyCommand(inputCmd) {
+  const raw = String(inputCmd || "").trim();
+  if (!raw) return null;
+  if (GROUP_COMMAND_ALIASES[raw]) {
+    return { match: GROUP_COMMAND_ALIASES[raw], reason: "alias" };
+  }
+  const normInput = normalizeArabicCmd(raw);
+  for (const [k, v] of Object.entries(GROUP_COMMAND_ALIASES)) {
+    if (normalizeArabicCmd(k) === normInput) return { match: v, reason: "alias" };
+  }
+  for (const cmd of KNOWN_GROUP_COMMANDS) {
+    if (normalizeArabicCmd(cmd) === normInput) return { match: cmd, reason: "norm" };
+  }
+  let best = null;
+  let bestDist = Infinity;
+  for (const cmd of KNOWN_GROUP_COMMANDS) {
+    const dist = levenshteinCmd(normInput, normalizeArabicCmd(cmd));
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = cmd;
+    }
+  }
+  if (!best) return null;
+  const maxLen = Math.max(normInput.length, normalizeArabicCmd(best).length) || 1;
+  const score = 1 - bestDist / maxLen;
+  return score >= 0.45 ? { match: best, score, reason: "fuzzy" } : null;
+}
+
 function attachGroupPack(sock, ownerSet) {
   sock.ev.on("messages.upsert", async ({ messages }) => {
     const msg = messages && messages[0];
@@ -115,6 +200,17 @@ function attachGroupPack(sock, ownerSet) {
       if (!url) return await sock.sendMessage(jid, { text: "اعمل ريبلاي على رابط تيك توك واكتب .تحميل تيك" }, { quoted: msg });
       return await sock.sendMessage(jid, { text: "⏳ جاري تنزيل الفيديو...\n" + url }, { quoted: msg });
     }
+    
+    const __origFirst = first;
+    const __fuzzy = (!KNOWN_GROUP_COMMANDS.includes(first) && typeof resolveFuzzyCommand === "function") ? resolveFuzzyCommand(first) : null;
+    let __didFuzzyNotify = false;
+    if (__fuzzy && __fuzzy.match && __fuzzy.match !== __origFirst) {
+      first = __fuzzy.match;
+      __didFuzzyNotify = true;
+      await sock.sendMessage(jid, { text: "\u26a0\ufe0f \u0627\u0644\u0623\u0645\u0631 *" + __origFirst + "* \u063a\u0644\u0637.\n\u2705 \u0627\u0644\u0623\u0645\u0631 \u0627\u0644\u0635\u062d: *" + first + "*\n\u23f3 \u062c\u0627\u0631\u064a \u062a\u0646\u0641\u064a\u0630 \u0627\u0644\u0623\u0645\u0631..." }, { quoted: msg });
+    }
+    const fuzzySuggestedOnce = __didFuzzyNotify;
+
     if (first === "mp3") {
       if (!url) return await sock.sendMessage(jid, { text: "اعمل ريبلاي على رابط فيديو واكتب .mp3" }, { quoted: msg });
       return await sock.sendMessage(jid, { text: "🎵 جاري التحويل إلى MP3...\n" + url }, { quoted: msg });
