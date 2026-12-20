@@ -17,10 +17,10 @@ const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
 app.use(express.json());
-const publicDir = path.join(process.env.HOME, 'storage/shared/wa-platform/public');
+const publicDir = process.env.PUBLIC_DIR || path.join(__dirname, 'public');
 if (fs.existsSync(publicDir)) app.use(express.static(publicDir));
 
-const authRoot = path.join(process.env.HOME, 'wa-platform-auth');
+const authRoot = process.env.AUTH_DIR || path.join(__dirname, 'wa-platform-auth');
 fs.mkdirSync(authRoot, { recursive: true });
 
 const sessions = new Map();
