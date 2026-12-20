@@ -59,7 +59,7 @@ async function startSession(sessionId, phoneNumber = null) {
     setTimeout(async () => {
       try {
         const cleanNum = String(phoneNumber).replace(/\D/g, '');
-        const code = await sock.requestPairingCode(cleanNum, 'ZAINOBOT');
+        const code = await sock.requestPairingCode(cleanNum);
         entry.pairingCode = code;
         broadcast({ type: 'pairing', sessionId, code });
       } catch (err) {
