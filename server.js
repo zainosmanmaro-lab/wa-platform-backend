@@ -1,3 +1,4 @@
+const { attachGroupPack } = require("./group_commands");
 const { handleCommand } = require('./commands');
 const express = require('express');
 const path = require('path');
@@ -214,3 +215,5 @@ function attachCommands(sock, sessionId, sessionsMap) {
     }
   });
 }
+
+// attachGroupPack hooked manually if attachCommands signature differs
