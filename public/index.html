@@ -3,415 +3,299 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ZAINO BOT 1</title>
+  <title>ZAINO BOT 1 — Command Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
   <style>
-    :root{
-      --bg:#120509;
-      --bg2:#260710;
-      --card:rgba(36,9,18,.84);
-      --card2:rgba(52,12,24,.9);
-      --line:rgba(255,77,109,.28);
-      --red:#ff2a55;
-      --red2:#ff6b81;
-      --ice:#7dd3fc;
-      --iceGlow:rgba(56,189,248,.65);
-      --txt:#fff5f7;
-      --muted:#d4a5b0;
-      --ok:#34d399;
+    :root {
+      --bg: #050811;
+      --panel: rgba(13, 20, 36, 0.72);
+      --line: rgba(125, 211, 252, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --neon: #10b981;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --danger: #fb7185;
     }
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
-    body{
-      margin:0;
-      min-height:100vh;
-      color:var(--txt);
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Cairo", system-ui, sans-serif;
+      color: var(--text);
       background:
-        radial-gradient(circle at 50% -10%,rgba(255,42,85,.34),transparent 46%),
-        radial-gradient(circle at 85% 22%,rgba(190,18,60,.24),transparent 42%),
-        radial-gradient(circle at 12% 75%,rgba(56,189,248,.11),transparent 38%),
-        linear-gradient(180deg,var(--bg2),var(--bg) 65%);
-      padding-bottom:92px;
+        radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.22), transparent 60%),
+        radial-gradient(750px 450px at 10% 10%, rgba(56, 189, 248, 0.20), transparent 60%),
+        radial-gradient(600px 500px at 50% 110%, rgba(168, 85, 247, 0.16), transparent 60%),
+        var(--bg);
+      padding: 28px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
     }
-    .wrap{max-width:540px;margin:auto;padding:16px 14px 28px}
-    .topbar{
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
-      padding:10px 14px;border-radius:18px;
-      background:rgba(24,5,12,.78);border:1px solid var(--line);
-      backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45);
-      margin-bottom:16px;position:sticky;top:10px;z-index:20;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
     }
-    .brand-box{display:flex;align-items:center;gap:10px}
-    .brand-title{
-      display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
-      font-weight:900;letter-spacing:1.4px;color:var(--ice);font-size:16px;
-      text-shadow:0 0 8px var(--iceGlow),0 0 20px rgba(56,189,248,.45);
-      animation:neonPulse 2.4s ease-in-out infinite alternate;
+    .container { max-width: 920px; margin: 0 auto; position: relative; z-index: 1; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 22px 24px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(15,23,42,0.82) 45%, rgba(168,85,247,0.14));
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
     }
-    .brand-title span.bot{font-size:12px;opacity:.95;letter-spacing:2px}
-    .brand-title span.num{
-      padding:1px 7px;border-radius:8px;border:1px solid rgba(125,211,252,.55);
-      background:rgba(56,189,248,.14);font-size:13px;
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 54px; height: 54px; border-radius: 16px;
+      display: grid; place-items: center; font-weight: 900; font-size: 1.25rem;
+      color: #031b12;
+      background: linear-gradient(135deg, #34d399, #38bdf8);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.45);
     }
-    @keyframes neonPulse{
-      from{text-shadow:0 0 6px var(--iceGlow),0 0 14px rgba(56,189,248,.35)}
-      to{text-shadow:0 0 12px #bae6fd,0 0 26px rgba(56,189,248,.85)}
+    .brand h1 { margin: 0; font-size: 1.45rem; font-weight: 900; letter-spacing: 0.4px; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
     }
-    .status-pill{
-      display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
-      font-size:12px;font-weight:700;background:rgba(16,185,129,.14);
-      border:1px solid rgba(52,211,153,.4);color:#a7f3d0;white-space:nowrap;
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--neon); box-shadow: 0 0 12px var(--neon);
+      animation: pulse 1.8s infinite;
     }
-    .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
-    .hero{
-      position:relative;overflow:hidden;border-radius:24px;padding:22px 18px;
-      background:linear-gradient(160deg,rgba(78,12,29,.88),rgba(24,5,12,.95));
-      border:1px solid rgba(255,90,120,.35);
-      box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1);
-      text-align:center;margin-bottom:14px;
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .55; } }
+
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-top: 18px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
     }
-    .hero::before{
-      content:"";position:absolute;inset:-40% -20%;
-      background:conic-gradient(from 120deg,transparent,rgba(255,42,85,.24),rgba(56,189,248,.14),transparent);
-      animation:spinGlow 12s linear infinite;pointer-events:none;
+    .card-title {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.92rem; color: var(--muted); font-weight: 700; margin-bottom: 12px;
     }
-    @keyframes spinGlow{to{transform:rotate(360deg)}}
-    .hero > *{position:relative;z-index:1}
-    .avatar{
-      width:86px;height:86px;margin:0 auto 12px;border-radius:22px;
-      display:grid;place-items:center;font-size:34px;font-weight:900;
-      background:linear-gradient(135deg,#ff1e4d,#7f1d1d);
-      border:2px solid rgba(125,211,252,.55);
-      box-shadow:0 0 28px rgba(255,30,77,.55),0 0 14px rgba(56,189,248,.35);
+    .pairing-box {
+      position: relative;
+      border-radius: 18px;
+      padding: 22px 16px;
+      text-align: center;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px dashed rgba(56, 189, 248, 0.42);
+      font-size: clamp(1.8rem, 5vw, 2.7rem);
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: #34d399;
+      text-shadow: 0 0 24px rgba(52, 211, 153, 0.35);
+      user-select: all;
     }
-    .hero h1{margin:0;font-size:22px;font-weight:900}
-    .hero p{margin:6px 0 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
-    .btn-main{
-      width:100%;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;
-      font-size:15px;font-weight:900;color:#fff;
-      background:linear-gradient(135deg,#ff1e4d 0%,#e11d48 55%,#9f1239 100%);
-      box-shadow:0 10px 28px rgba(255,30,77,.45);transition:transform .15s ease;
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 14px; }
+    .btn {
+      border: 0; border-radius: 14px; padding: 12px 16px;
+      font-family: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
     }
-    .btn-main:active{transform:scale(.98)}
-    .btn-sub{
-      width:100%;margin-top:10px;padding:12px 14px;border-radius:15px;cursor:pointer;
-      font-size:14px;font-weight:700;color:var(--txt);
-      background:rgba(255,255,255,.05);border:1px solid var(--line);
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #031512;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28);
     }
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-    .stat{
-      background:var(--card);border:1px solid var(--line);border-radius:18px;
-      padding:13px 8px;text-align:center;backdrop-filter:blur(10px);
+    .btn-ghost {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid var(--line);
     }
-    .stat b{display:block;font-size:17px;color:var(--red2);margin-bottom:3px}
-    .stat small{color:var(--muted);font-size:11.5px}
-    .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-    .mini-card{
-      background:var(--card2);border:1px solid var(--line);border-radius:20px;
-      padding:16px;text-align:right;cursor:pointer;transition:.18s ease;
+    .error-banner {
+      margin-top: 12px; padding: 11px 14px; border-radius: 14px;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fecdd3; font-size: 0.88rem; display: none;
     }
-    .mini-card:hover{border-color:rgba(255,107,129,.65);transform:translateY(-2px)}
-    .mini-icon{
-      width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
-      font-size:22px;margin-bottom:10px;
-      background:rgba(255,42,85,.16);border:1px solid rgba(255,77,109,.35);
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat {
+      padding: 14px; border-radius: 16px;
+      background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(148, 163, 184, 0.14);
     }
-    .mini-card b{display:block;font-size:15px;margin-bottom:2px}
-    .mini-card small{color:var(--muted);font-size:12px}
-    .panel{
-      display:none;background:var(--card);border:1px solid var(--line);
-      border-radius:22px;padding:16px;margin-bottom:14px;backdrop-filter:blur(12px);
+    .stat span { display: block; color: var(--muted); font-size: 0.8rem; }
+    .stat strong { display: block; margin-top: 4px; font-size: 1.25rem; font-weight: 900; color: var(--cyan); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(168, 85, 247, 0.14); border: 1px solid rgba(168, 85, 247, 0.35); color: #e9d5ff;
     }
-    .panel.active{display:block}
-    .panel h2{margin:0 0 10px;font-size:16px;color:var(--red2)}
-    input{
-      width:100%;padding:12px 13px;border-radius:13px;margin-bottom:9px;
-      background:#16040a;color:var(--txt);border:1px solid var(--line);font-size:14px;outline:none;
+    .sessions-list { display: grid; gap: 10px; }
+    .session-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 16px; border-radius: 16px;
+      background: rgba(2, 6, 23, 0.62); border: 1px solid rgba(148, 163, 184, 0.14);
     }
-    input:focus{border-color:var(--ice);box-shadow:0 0 0 2px rgba(125,211,252,.18)}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .btn-sm{
-      padding:11px;border-radius:12px;border:1px solid var(--line);cursor:pointer;
-      font-weight:800;font-size:13px;color:#fff;background:rgba(255,42,85,.22);
+    .session-id { font-weight: 800; font-size: 0.98rem; }
+    .session-meta { color: var(--muted); font-size: 0.82rem; }
+    .tag {
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
     }
-    .btn-sm.primary{background:linear-gradient(135deg,#ff1e4d,#be123c);border:0}
-    pre{
-      margin:10px 0 0;padding:12px;border-radius:14px;background:#0d0206;
-      border:1px solid rgba(255,77,109,.22);color:#fecdd3;font-size:12px;
-      overflow:auto;max-height:200px;direction:ltr;text-align:left;
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      opacity: 0; pointer-events: none; transition: all .25s ease;
+      background: #0f172a; color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5);
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.5); z-index: 50;
     }
-    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-    .tab{
-      padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;
-      background:#19050c;border:1px solid var(--line);color:var(--muted);cursor:pointer;
-    }
-    .tab.on{background:rgba(255,42,85,.25);color:#fff;border-color:var(--red2)}
-    .cmds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-    .cmd-chip{
-      padding:9px 10px;border-radius:12px;background:#17040a;
-      border:1px solid rgba(255,77,109,.24);font-size:12.5px;font-weight:700;
-      display:flex;justify-content:space-between;align-items:center;cursor:pointer;
-    }
-    .cmd-chip:hover{border-color:var(--ice);color:var(--ice)}
-    .nav{
-      position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
-      width:min(512px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);
-      gap:4px;padding:7px;border-radius:22px;z-index:30;
-      background:rgba(20,4,10,.92);border:1px solid rgba(255,77,109,.35);
-      backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.65);
-    }
-    .nav button{
-      background:transparent;border:0;color:var(--muted);padding:8px 4px;
-      border-radius:15px;cursor:pointer;font-size:11.5px;font-weight:800;
-      display:flex;flex-direction:column;align-items:center;gap:3px;
-    }
-    .nav button.active{
-      background:linear-gradient(180deg,rgba(255,30,77,.28),rgba(159,18,57,.2));
-      color:#fff;box-shadow:inset 0 0 0 1px rgba(255,107,129,.45);
-    }
-    .toast{
-      position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:40;
-      background:#0f172a;color:var(--ice);border:1px solid rgba(125,211,252,.5);
-      padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:800;
-      opacity:0;pointer-events:none;transition:.2s ease;
-    }
-    .toast.show{opacity:1}
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="toast" id="toast">تم النسخ</div>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand-box">
-        <div class="brand-title">
-          <span>ZAINO</span>
-          <span class="bot">BOT</span>
-          <span class="num">1</span>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">Z1</div>
+        <div>
+          <h1>ZAINO BOT 1</h1>
+          <p>لوحة تحكم الربط الذكي • Fuzzy Commands Engine</p>
         </div>
       </div>
-      <div class="status-pill" id="statusPill"><span class="dot"></span><span>شغال</span></div>
-    </div>
-
-    <section class="panel active" id="tab-home">
-      <div class="hero">
-        <div class="avatar">Z1</div>
-        <h1>بوت زينو — تنصيب فوري</h1>
-        <p>اربط حسابك بكود واحد وابدأ تشغيل البوت في ثوانٍ مع دعم البادئتين <b>!</b> و <b>.</b>.</p>
-        <button class="btn-main" onclick="openTab('pair')">⚡ ابدأ التنصيب الآن</button>
-        <button class="btn-sub" onclick="openTab('cmds')">📜 استعراض قائمة الأوامر (30 أمر)</button>
+      <div class="status-pill" id="statusPill">
+        <span class="dot"></span>
+        <span id="statusText">جاري المزامنة...</span>
       </div>
+    </header>
 
-      <div class="stats">
-        <div class="stat"><b>~10s</b><small>وقت الربط</small></div>
-        <div class="stat"><b>24/7</b><small>استقرار السيرفر</small></div>
-        <div class="stat"><b>30</b><small>أمر جاهز</small></div>
-      </div>
-
-      <div class="mini-grid">
-        <div class="mini-card" onclick="openFilter('games')">
-          <div class="mini-icon">🎮</div>
-          <b>الألعاب والتفاعل</b>
-          <small>XO، حب، لو خيروك</small>
+    <section class="grid">
+      <div class="card">
+        <div class="card-title">
+          <span>كود الربط المباشر (Pairing Code)</span>
+          <span id="activeId">ID: --</span>
         </div>
-        <div class="mini-card" onclick="openFilter('admin')">
-          <div class="mini-icon">🛡️</div>
-          <b>الإدارة والحماية</b>
-          <small>كتم، إنذار، طرد، منع</small>
+        <div class="pairing-box" id="pairingCode">----</div>
+        <div class="error-banner" id="pairingError"></div>
+        <div class="actions">
+          <button class="btn btn-primary" id="copyBtn" type="button">نسخ الكود</button>
+          <button class="btn btn-ghost" id="refreshBtn" type="button">تحديث</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>مؤشرات التشغيل</span></div>
+        <div class="stats">
+          <div class="stat"><span>الجلسات</span><strong id="sessionCount">0</strong></div>
+          <div class="stat"><span>آخر مزامنة</span><strong id="lastSync">--:--</strong></div>
+        </div>
+        <div class="chips">
+          <span class="chip">26+ أمر جروب</span>
+          <span class="chip">اقتراح تلقائي للأخطاء</span>
+          <span class="chip">Baileys Live</span>
         </div>
       </div>
     </section>
 
-    <section class="panel" id="tab-pair">
-      <h2>ربط وتشغيل الجلسة</h2>
-      <input id="phone" placeholder="رقم الهاتف (مثال: 201282655010)" />
-      <input id="sessionId" placeholder="معرف الجلسة (افتراضي: default)" />
-      <div class="row">
-        <button class="btn-sm primary" onclick="pairSession()">طلب كود الربط</button>
-        <button class="btn-sm" onclick="startSession()">تشغيل الجلسة</button>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn-sm" onclick="loadSessions()">الجلسات النشطة</button>
-        <button class="btn-sm" onclick="loadStatus()">فحص الحالة</button>
-      </div>
-      <div id="pairBox" style="display:none;margin-top:10px;padding:12px;border-radius:14px;background:#1b050d;border:1px solid rgba(125,211,252,.45);text-align:center">
-      <div style="font-size:12px;color:#7dd3fc;margin-bottom:6px">كود الربط / QR</div>
-      <div id="pairCode" style="font-size:24px;font-weight:900;letter-spacing:4px;color:#fff;direction:ltr;user-select:all"></div>
-      <img id="qrImg" style="display:none;max-width:210px;margin:10px auto 0;border-radius:12px;background:#fff;padding:6px" alt="QR" />
-      <button class="btn-sm" style="margin-top:8px;width:100%" onclick="copyPairCode()">نسخ الكود</button>
-    </div>
-    <pre id="output">جاهز للربط...</pre>
-    </section>
-
-    <section class="panel" id="tab-cmds">
-      <h2>قائمة الأوامر الكاملة</h2>
-      <input id="searchCmd" placeholder="ابحث عن أمر..." oninput="renderCmds()" />
-      <div class="tabs" id="catTabs">
-        <button class="tab on" data-cat="all" onclick="setCat('all',this)">الكل (30)</button>
-        <button class="tab" data-cat="media" onclick="setCat('media',this)">تحميل وأدوات</button>
-        <button class="tab" data-cat="games" onclick="setCat('games',this)">ألعاب وتفاعل</button>
-        <button class="tab" data-cat="groups" onclick="setCat('groups',this)">أحداث الجروب</button>
-        <button class="tab" data-cat="admin" onclick="setCat('admin',this)">إدارة</button>
-      </div>
-      <div class="cmds-grid" id="cmdsGrid"></div>
-    </section>
-
-    <section class="panel" id="tab-devs">
-      <h2>المطورون والصلاحيات</h2>
-      <p style="color:var(--muted);font-size:13.5px;line-height:1.7;margin:0">
-        الأرقام المصرح لها بصلاحيات المطور:<br/>
-        • <b>201282655010</b><br/>
-        • <b>201096593329</b><br/>
-        • <b>201273256638</b><br/>
-        ملاحظة: أوامر الطرد والكتم والإنذار ومنع الكلمات تحتاج أن يكون البوت أدمن في الجروب.
-      </p>
+    <section class="card" style="margin-top:16px">
+      <div class="card-title"><span>الجلسات المسجلة</span></div>
+      <div class="sessions-list" id="sessionsList"></div>
     </section>
   </div>
 
-  <nav class="nav">
-    <button class="active" data-nav="home" onclick="openTab('home')"><span>🏠</span><span>الرئيسية</span></button>
-    <button data-nav="pair" onclick="openTab('pair')"><span>🚀</span><span>التنصيب</span></button>
-    <button data-nav="cmds" onclick="openTab('cmds')"><span>📋</span><span>الأوامر</span></button>
-    <button data-nav="devs" onclick="openTab('devs')"><span>👑</span><span>المطورين</span></button>
-  </nav>
+  <div class="toast" id="toast">تم نسخ الكود بنجاح</div>
 
   <script>
-    const CMDS = [
-      {c:".تحميل تيك",cat:"media"},{c:".mp3",cat:"media"},{c:".ستيكر",cat:"media"},
-      {c:".ستيكر صوتي",cat:"media"},{c:".صوره",cat:"media"},{c:".رشق",cat:"media"},
-      {c:".انصحني",cat:"games"},{c:".نكته",cat:"games"},{c:".ديني",cat:"games"},
-      {c:".حظك",cat:"games"},{c:".حب",cat:"games"},{c:".بحبك",cat:"games"},
-      {c:".لو خيروك",cat:"games"},{c:".اعترافات",cat:"games"},{c:".لعبه xo",cat:"games"},
-      {c:".شبهي",cat:"games"},{c:".فضح",cat:"games"},{c:".زوجني",cat:"games"},
-      {c:".طلاق",cat:"games"},{c:".هزار",cat:"games"},{c:".نايم",cat:"games"},
-      {c:".عشوائي",cat:"groups"},{c:".ترحيب",cat:"groups"},{c:".وداع",cat:"groups"},
-      {c:".منشن",cat:"groups"},
-      {c:".برا",cat:"admin"},{c:".عطف",cat:"admin"},{c:".كتم",cat:"admin"},
-      {c:".منع كلمه",cat:"admin"},{c:".انذار",cat:"admin"}
-    ];
-    let curCat = "all";
+    const endpoints = ["/api/sessions", "/sessions", "/status"];
+    const codeEl = document.getElementById("pairingCode");
+    const errEl = document.getElementById("pairingError");
+    const statusText = document.getElementById("statusText");
+    const activeIdEl = document.getElementById("activeId");
+    const countEl = document.getElementById("sessionCount");
+    const syncEl = document.getElementById("lastSync");
+    const listEl = document.getElementById("sessionsList");
+    const toastEl = document.getElementById("toast");
 
-    function showToast(msg){
-      const t = document.getElementById("toast");
-      t.textContent = msg; t.classList.add("show");
-      clearTimeout(window.__tt);
-      window.__tt = setTimeout(()=>t.classList.remove("show"),1500);
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1800);
     }
 
-    function openTab(name){
-      document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-      document.getElementById("tab-"+name).classList.add("active");
-      document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));
-    }
-
-    function setCat(cat,el){
-      curCat = cat;
-      document.querySelectorAll("#catTabs .tab").forEach(t=>t.classList.remove("on"));
-      if(el) el.classList.add("on");
-      renderCmds();
-    }
-
-    function openFilter(cat){
-      openTab("cmds");
-      const btn = document.querySelector(`#catTabs .tab[data-cat="${cat}"]`);
-      setCat(cat,btn);
-    }
-
-    function renderCmds(){
-      const q = document.getElementById("searchCmd").value.trim().toLowerCase();
-      const list = CMDS.filter(x => (curCat==="all" || x.cat===curCat) && (!q || x.c.toLowerCase().includes(q)));
-      document.getElementById("cmdsGrid").innerHTML = list.map(x =>
-        `<div class="cmd-chip" onclick="copyCmd('${x.c}')"><span>${x.c}</span><span>📋</span></div>`
-      ).join("");
-    }
-
-    function copyCmd(cmd){
-      navigator.clipboard?.writeText(cmd).catch(()=>{});
-      showToast("تم نسخ " + cmd);
-    }
-
-    function showOut(d){
-      document.getElementById("output").textContent = typeof d==="string"?d:JSON.stringify(d,null,2);
-    }
-
-    async function loadStatus(){
-      const pill = document.getElementById("statusPill");
-      try{
-        const r = await fetch("/api/status");
-        const d = await r.json();
-        pill.innerHTML = `<span class="dot"></span><span>${r.ok?"شغال":"متوقف"}</span>`;
-        showOut(d);
-      }catch(e){
-        pill.innerHTML = `<span class="dot" style="background:#fb7185;box-shadow:0 0 10px #fb7185"></span><span>تنبيه</span>`;
-        showOut(e.message);
+    async function fetchSessions() {
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const sessions = Array.isArray(data) ? data : (data.sessions || []);
+          return { sessions, ok: true };
+        } catch {}
       }
+      return { sessions: [], ok: false };
     }
 
-    async function loadSessions(){
-      try{ showOut(await (await fetch("/api/sessions")).json()); }
-      catch(e){ showOut(e.message); }
+    async function render() {
+      const { sessions, ok } = await fetchSessions();
+      const primary = sessions[0] || {};
+      const code = primary.pairingCode || primary.code || "----";
+      const pErr = primary.pairingError || primary.error || "";
+
+      codeEl.textContent = code;
+      activeIdEl.textContent = "ID: " + (primary.id || "--");
+      countEl.textContent = String(sessions.length);
+      syncEl.textContent = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      if (pErr) {
+        errEl.textContent = pErr;
+        errEl.style.display = "block";
+      } else {
+        errEl.style.display = "none";
+      }
+
+      statusText.textContent = ok
+        ? (sessions.length ? `متصل (${sessions.length})` : "جاهز للربط")
+        : "تعذر الوصول للـ API";
+
+      listEl.innerHTML = sessions.length
+        ? sessions.map(s => `
+            <div class="session-row">
+              <div>
+                <div class="session-id">${s.id || "session"}</div>
+                <div class="session-meta">${s.phone || s.user || "WhatsApp Socket"}</div>
+              </div>
+              <span class="tag">${s.status || s.state || "active"}</span>
+            </div>
+          `).join("")
+        : `<div class="session-row"><div class="session-meta">لا توجد جلسات نشطة حالياً — اطلب كود ربط جديد.</div></div>`;
     }
 
-    async function pairSession(){
-      const phone = document.getElementById("phone").value.trim();
-      const sessionId = document.getElementById("sessionId").value.trim() || "default";
-      try{
-        const r = await fetch("/api/pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,sessionId})});
-        showOut(await r.json());
-      }catch(e){ showOut(e.message); }
-    }
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const val = codeEl.textContent.trim();
+      if (!val || val === "----") return showToast("مفيش كود يتنسخ لسه");
+      try { await navigator.clipboard.writeText(val); } catch {}
+      showToast("تم نسخ الكود: " + val);
+    });
+    document.getElementById("refreshBtn").addEventListener("click", render);
 
-    async function startSession(){
-      const phone = document.getElementById("phone").value.trim();
-      const sessionId = document.getElementById("sessionId").value.trim() || "default";
-      try{
-        const r = await fetch("/api/sessions/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,sessionId})});
-        showOut(await r.json());
-      }catch(e){ showOut(e.message); }
-    }
-
-    renderCmds();
-    loadStatus();
+    render();
+    setInterval(render, 3500);
   </script>
-<script>
-function copyPairCode(){
-  const c = document.getElementById("pairCode")?.textContent?.trim();
-  if(!c || c==="-") return;
-  navigator.clipboard?.writeText(c).catch(()=>{});
-  showToast("تم نسخ الكود");
-}
-function renderPairData(d){
-  const box = document.getElementById("pairBox");
-  const codeEl = document.getElementById("pairCode");
-  const qrEl = document.getElementById("qrImg");
-  if(!box || !d || typeof d!=="object") return;
-  const sess = (d.sessions && (d.sessions[d.sessionId] || d.sessions.default)) || d.session || d;
-  const code = d.code || d.pairingCode || d.pairCode || sess?.code || sess?.pairingCode || "";
-  const qr = d.qrDataUrl || d.qr || sess?.qrDataUrl || sess?.qr || "";
-  if(code || qr){
-    box.style.display="block";
-    codeEl.textContent = code || "QR";
-    if(typeof qr==="string" && (qr.startsWith("data:image") || qr.startsWith("http"))){
-      qrEl.src = qr; qrEl.style.display="block";
-    } else {
-      qrEl.style.display="none";
-    }
-  }
-}
-const __origShowOut = showOut;
-showOut = function(d){ __origShowOut(d); renderPairData(d); };
-const __origPair = pairSession;
-pairSession = async function(){
-  await __origPair();
-  for(let i=0;i<4;i++){
-    await new Promise(r=>setTimeout(r,1500));
-    try{
-      const sid = document.getElementById("sessionId").value.trim() || "default";
-      const r = await fetch("/api/sessions");
-      const d = await r.json();
-      renderPairData({...d, sessionId: sid});
-    }catch{}
-  }
-};
-</script>
-
-<script>(function(){function pickSession(data,sid){const list=Array.isArray(data)?data:(Array.isArray(data?.sessions)?data.sessions:[]);if(!list.length)return data?.session||data||null;return list.find(s=>s&&(s.id===sid||s.sessionId===sid))||list[list.length-1];}window.renderPairData=function(d){const box=document.getElementById("pairBox");const codeEl=document.getElementById("pairCode");const qrEl=document.getElementById("qrImg");const sid=(document.getElementById("sessionId")?.value||"").trim()||d?.sessionId||"default";const s=pickSession(d,sid);if(!box||!s||typeof s!=="object")return;const code=s.pairingCode||s.code||s.pairCode||d?.pairingCode||"";const err=s.pairingError||d?.pairingError||"";const qr=s.qrDataUrl||s.qr||d?.qrDataUrl||d?.qr||"";if(code||err||qr||s.hasQr){box.style.display="block";codeEl.textContent=code||err||(s.hasQr?"QR جاهز في السيرفر":(s.status||"جاري التوليد..."));codeEl.style.color=code?"#7dd3fc":(err?"#fda4af":"#fff");if(qrEl){if(typeof qr==="string"&&(qr.startsWith("data:image")||qr.startsWith("http"))){qrEl.src=qr;qrEl.style.display="block";}else{qrEl.style.display="none";}}}};const origShowOut=window.showOut;if(typeof origShowOut==="function"){window.showOut=function(d){origShowOut(d);window.renderPairData(d);};}window.pairSession=async function(){const phoneInput=document.getElementById("phone");const sidInput=document.getElementById("sessionId");const raw=(phoneInput?.value||"").replace(/\D/g,"");const norm=raw.startsWith("01")&&raw.length===11?"20"+raw.slice(1):raw;const customSid=(sidInput?.value||"").trim();const expectedSid=customSid||(norm?"wa_"+norm:"default");const r=await fetch("/api/pair",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:norm||raw,sessionId:customSid||undefined})});const d=await r.json().catch(()=>({}));window.showOut(d);const sid=d.sessionId||expectedSid;for(let i=0;i<10;i++){await new Promise(res=>setTimeout(res,1500));try{const sr=await fetch("/api/sessions");const sd=await sr.json();const s=pickSession(sd,sid);if(s){window.showOut({...sd,sessionId:sid});if(s.pairingCode||s.pairingError||s.status==="open"||s.status==="connected")break;}}catch{}}};})();</script>
 </body>
 </html>
