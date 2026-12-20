@@ -213,75 +213,99 @@
   <div class="toast" id="toast">تم نسخ الكود</div>
 
   <script>
-    const copyBtn = document.getElementById("copyBtn");
-    const codeEl = document.getElementById("installCode");
-    const toast = document.getElementById("toast");
 
-    copyBtn.addEventListener("click", async () => {
-      const text = codeEl.textContent.trim();
-      try { await navigator.clipboard.writeText(text); } catch {}
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1600);
-    });
-  </script>
+    const phoneInput = document.getElementById("phoneInput");
+    const pairBtn = document.getElementById("pairBtn");
+    const pairCodeBox = document.getElementById("pairCodeBox");
+    const copyPairBtn = document.getElementById("copyPairBtn");
+    const pairMsg = document.getElementById("pairMsg");
+    let pollTimer = null;
 
-    <script>
-      const phoneInput = document.getElementById("phoneInput");
-      const pairBtn = document.getElementById("pairBtn");
-      const pairCodeBox = document.getElementById("pairCodeBox");
-      const copyPairBtn = document.getElementById("copyPairBtn");
-      const pairMsg = document.getElementById("pairMsg");
-
-      async function requestPairing() {
-        const raw = (phoneInput.value || "").replace(/[^0-9]/g, "");
-        if (raw.length < 8) {
-          pairMsg.textContent = "اكتب الرقم كامل بكود الدولة (مثال: 201282655010)";
-          return;
-        }
-        pairBtn.disabled = true;
-        pairMsg.textContent = "جاري طلب كود الربط...";
-
-        const endpoints = ["/api/pair", "/api/pairing", "/pair", "/pairing-code", "/api/sessions/pair"];
-        let code = "";
-        let lastErr = "";
-
-        for (const url of endpoints) {
-          try {
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ phone: raw, number: raw, phoneNumber: raw })
-            });
-            const data = await res.json().catch(() => ({}));
-            code = data.pairingCode || data.code || (data.session && data.session.pairingCode) || "";
-            if (res.ok && code) break;
-            lastErr = data.pairingError || data.error || data.message || ("HTTP " + res.status);
-          } catch (e) {
-            lastErr = e.message;
-          }
-        }
+    async function pollSessions(sessionId, tries = 0) {
+      clearTimeout(pollTimer);
+      try {
+        const res = await fetch("/api/sessions", { cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        const list = Array.isArray(data) ? data : (data.sessions || []);
+        const entry = (sessionId && list.find(s => s.id === sessionId || s.sessionId === sessionId)) || list[list.length - 1] || {};
+        const code = entry.pairingCode || entry.code || "";
+        const err = entry.pairingError || entry.error || "";
 
         if (code) {
           pairCodeBox.textContent = code;
           pairMsg.textContent = "افتح واتساب ← الأجهزة المرتبطة ← ربط برقم الهاتف واكتب الكود.";
-        } else {
-          pairMsg.textContent = "تعذر استخراج الكود تلقائياً: " + (lastErr || "تأكد من مسار الـ API في server.js");
+          pairBtn.disabled = false;
+          return;
         }
+        if (err) {
+          pairMsg.textContent = "خطأ من Baileys: " + err;
+          pairBtn.disabled = false;
+          return;
+        }
+        if (tries < 20) {
+          pollTimer = setTimeout(() => pollSessions(sessionId, tries + 1), 1500);
+        } else {
+          pairMsg.textContent = "تأخر توليد الكود — راجع Deploy Logs في Railway.";
+          pairBtn.disabled = false;
+        }
+      } catch (e) {
+        if (tries < 20) {
+          pollTimer = setTimeout(() => pollSessions(sessionId, tries + 1), 2000);
+        } else {
+          pairMsg.textContent = "تعذر قراءة الجلسات: " + e.message;
+          pairBtn.disabled = false;
+        }
+      }
+    }
+
+    async function requestPairing() {
+      const raw = (phoneInput.value || "").replace(/[^0-9]/g, "");
+      if (raw.length < 8) {
+        pairMsg.textContent = "اكتب الرقم كامل بكود الدولة (مثال: 201282655010)";
+        return;
+      }
+      pairBtn.disabled = true;
+      pairCodeBox.textContent = "........";
+      pairMsg.textContent = "جاري بدء الجلسة وطلب الكود...";
+
+      const sessionId = "s_" + raw;
+      try {
+        const res = await fetch("/api/pair", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId, phone: raw, number: raw, phoneNumber: raw })
+        });
+        const data = await res.json().catch(() => ({}));
+        const directCode = data.pairingCode || data.code || (data.session && data.session.pairingCode) || "";
+        if (directCode) {
+          pairCodeBox.textContent = directCode;
+          pairMsg.textContent = "افتح واتساب ← الأجهزة المرتبطة ← ربط برقم الهاتف واكتب الكود.";
+          pairBtn.disabled = false;
+          return;
+        }
+        if (data.pairingError || data.error) {
+          pairMsg.textContent = "خطأ: " + (data.pairingError || data.error);
+          pairBtn.disabled = false;
+          return;
+        }
+        pollSessions(data.sessionId || sessionId, 0);
+      } catch (e) {
+        pairMsg.textContent = "تعذر الاتصال بالسيرفر: " + e.message;
         pairBtn.disabled = false;
       }
+    }
 
-      pairBtn.addEventListener("click", requestPairing);
-      copyPairBtn.addEventListener("click", async () => {
-        const val = pairCodeBox.textContent.trim();
-        if (!val || val === "--------") return;
-        try { await navigator.clipboard.writeText(val); } catch {}
-        if (typeof toast !== "undefined") {
-          toast.textContent = "تم نسخ كود الربط";
-          toast.classList.add("show");
-          setTimeout(() => toast.classList.remove("show"), 1600);
-        }
-      });
-    </script>
+    pairBtn.addEventListener("click", requestPairing);
+    copyPairBtn.addEventListener("click", async () => {
+      const val = pairCodeBox.textContent.trim();
+      if (!val || val === "--------" || val === "........") return;
+      try { await navigator.clipboard.writeText(val); } catch {}
+      if (typeof toast !== "undefined") {
+        toast.textContent = "تم نسخ كود الربط";
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1600);
+      }
+    });
 
-</body>
+</script></body>
 </html>
